@@ -1,4 +1,13 @@
-.PHONY: up down load generate
+LOAD_MODELS := qwen3 Qwen3-0.6B
+TARGETS := up down load generate $(LOAD_MODELS)
+.PHONY: $(TARGETS)
+
+ifneq ($(filter load $(LOAD_MODELS),$(MAKECMDGOALS)),)
+UNKNOWN_TARGETS := $(filter-out $(TARGETS),$(MAKECMDGOALS))
+ifneq ($(UNKNOWN_TARGETS),)
+$(error Unknown target $(UNKNOWN_TARGETS). Supported models: $(LOAD_MODELS))
+endif
+endif
 
 SHELL := /bin/bash
 CH := docker compose exec -T clickhouse clickhouse-client
@@ -16,11 +25,14 @@ up:
 down:
 	docker compose down
 
+# The queries generate each /tmp script before the client reads it.
 load:
 	$(CH) --queries-file /llm.sql \
 		/tmp/qwen3_fetch_shards.sql /tmp/qwen3_plan_headers.sql \
 		/tmp/qwen3_fetch_header_ranges.sql /tmp/qwen3_fetch_header.sql \
 		/tmp/qwen3_plan_weights.sql /tmp/qwen3_fetch_weights.sql /tmp/qwen3_finalize_model.sql
+
+$(LOAD_MODELS): load
 
 generate:
 	@$(CH) --database=qwen3 --param_model="$$MODEL" --param_max_tokens="$$MAX_TOKENS" --param_chat="$$CHAT" \

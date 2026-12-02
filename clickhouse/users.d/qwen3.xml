@@ -1,0 +1,22 @@
+<clickhouse>
+    <profiles>
+        <default>
+            <max_memory_usage>10000000000</max_memory_usage>
+            <max_query_size>104857600</max_query_size>
+            <max_ast_elements>10000000</max_ast_elements>
+            <max_expanded_ast_elements>10000000</max_expanded_ast_elements>
+            <max_recursive_cte_evaluation_depth>2000</max_recursive_cte_evaluation_depth>
+            <max_execution_time>0</max_execution_time>
+            <max_http_get_redirects>10</max_http_get_redirects>
+            <http_connection_timeout>60</http_connection_timeout>
+            <http_receive_timeout>600</http_receive_timeout>
+            <http_send_timeout>600</http_send_timeout>
+            <log_queries>1</log_queries>
+        </default>
+    </profiles>
+    <users>
+        <default>
+            <access_management>1</access_management>
+        </default>
+    </users>
+</clickhouse>
